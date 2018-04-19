@@ -1,9 +1,9 @@
-Vue.jsでタブを実装する
-
 # demo
 
 `demo`ディレクトリにjqueryとVue.jsで実装したデモがあります。
 こちらを参考に実際に作っていきましょう。
+
+
 
 
 # インストールと読み込み
@@ -352,6 +352,7 @@ blur => `v-bind:blur`
 ```html
 <div v-on:click="なんらかの処理"></div>
 </div>
+```
 
 ## タブにclickイベントをつける `tab`
 
