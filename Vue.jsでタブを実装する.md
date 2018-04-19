@@ -614,3 +614,135 @@ const vm = new Vue({
 タブとそのコンテンツをそれぞれ`v-for`で繰り返し処理してます。`v-if`や`v-bind:class`の条件部分は、静的テキスト(``tab1``など)を書いてましたが、変数を使って表現できるようになりました。
 
 これで、タブの数を増減させたり、表示する内容を変えたりといった修正がしやすくなったと思います。
+
+# Vue.jsの特徴
+
+Jqueryのように直接DOMを変更するのではなく、あるデータに応じでDOMの描画を制御します。
+このデータの値がこうならこうする、そうでなければこうするといった形であらかじめ表示内容とデータが紐づけられているため、データとUIの整合性が取りやすくなります。
+
+また、v-ifやv-forなどのディレクティブがあることによって、処理がシンプルになりコードの見通しが良くなります。(js内で扱うif文やfor文を少なくできる)
+
+# おまけ：json-serverを使ってタブのデータを表示する
+
+json-serverを使ってAPIでJSONを取得して、タブを表示してみましょう。
+
+[json-serverの基本的な使い方はこちら](https://github.com/zap-mueda/json-server/wiki/json-server)
+
+## インストール
+
+json-serverと非同期通信を簡単に行ってくれる`axios`というモジュールをnpmでインストールしましょう。
+
+```bash
+# bash
+$ npm i -D json-server
+$ npm i axios
+```
+
+
+## JSONファイルの用意
+
+`public/`に`tabList.json`を用意しましょう。
+
+```json
+{
+  "tabList":[
+    {
+      "title": "tab1",
+      "text": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Nam, ut."
+    },
+    {
+      "title": "tab2",
+      "text": "Lorem ipsum dolor, sit amet consectetur adipisicing elit. Voluptas, cum dolorem quisquam consequatur ex placeat ratione soluta nulla tenetur quos!"
+    },
+    {
+      "title": "tab3",
+      "text": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Alias, atque ipsum aspernatur et sit quod accusantium corporis tempora ea quia dignissimos nisi fugit fuga saepe impedit culpa similique eum illum pariatur! Ea corrupti eius voluptates error eum assumenda labore aperiam!"
+    },
+    {
+      "title": "tab4",
+      "text": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Modi doloremque eveniet ipsum possimus blanditiis consequatur inventore aliquid nobis. Unde alias ullam nulla eveniet, nihil accusamus rem voluptatem iure corporis fuga commodi eos temporibus, error minus, cupiditate laborum dignissimos reiciendis eligendi autem! Illum, sit quasi deleniti vitae consequatur sunt? Dolores, officiis."
+    }
+  ]
+}
+```
+
+jsonファイルができたら、json-serverを立ち上げておきましょう。
+
+```bash
+#bash
+$ npm run jsonServer
+
+```
+
+## jsからAPIを呼び出す
+
+### axiosのインポート
+
+まず、axiosを使えるようにしましょう。
+
+```tab.js
+// tab.js
+
+import Vue from 'vue/dist/vue.esm.js';
+import axios from 'axios';
+```
+
+### axiosによる非同期通信
+
+axiosでは下記のようにAPIを読んで、データを取得します。
+
+```js
+
+axios.get('/tabList').then(function(res) {
+  console.log(res.data);
+}
+```
+
+`axios.get`メソッドにAPIのURLを渡すことで、getリクエストをすることができます。 `axios.get`メソッドの戻り値は、Promiseというオブジェクトで、 データの取得に成功したら`then`メソッドを使って、レスポンス内容を取得できます。
+
+レスポンスの中に`data`というプロパティがあり、その中に実際のデータが入っています。(今回で言うとres.data)
+
+この処理をVue.js内で行って、`res.data`をVueインスタンスの`tabList`に渡します。
+
+### 呼び出すタイミング -ライフサイクルフック-
+
+非同期通信は、あらゆるタイミングで呼ぶことができます。画面の初期化時や、ユーザーが何かアクションを起こした時など・・・。
+
+今回は、初期化時と同時にデータを取得します。
+
+その初期化時をVue.jsでどう判定するのかというと、Vue.jsにはライフサイクルフックと言って、初期化時や値が更新された時、など幾つかのタイミングでイベントを発生するようになっています。
+
+何種類かあるのですが、今回は初期化時に発生する`created`メソッドを使います。
+
+
+```tab.js
+// tab.js
+
+const vm = new Vue({
+  el: '#tabContent',
+  data: function() {
+    return {
+      activeTab: 'tab1',
+      tabList: []
+    }
+  },
+  methods: {
+    setActiveTab: function(selectedTabName) {
+      this.activeTab = selectedTabName;
+    }
+  },
+  created: function() {
+    const self = this;
+    axios.get('/tabList').then(function(res) {
+      self.tabList = res.data;
+    });
+  }
+});
+```
+
+`created`メソッドを追加し、その中で非同期通信しています。
+返ってきたデータを`tabList`の中に入れています。
+
+dataプロパティの`tabList`は初期値として、空の配列を設定しています。
+
+これで、APIを使ってJSONデータを取得しそれをタブのデータとして使うことができました。
