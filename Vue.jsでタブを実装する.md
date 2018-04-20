@@ -641,7 +641,7 @@ $ npm i axios
 
 ## JSONファイルの用意
 
-`public/`に`tabList.json`を用意しましょう。
+ルート直下に`tabList.json`を用意しましょう。
 
 ```json
 {
@@ -693,7 +693,7 @@ axiosでは下記のようにAPIを読んで、データを取得します。
 
 ```js
 
-axios.get('/tabList').then(function(res) {
+axios.get('http://localhost:3000/tabList').then(function(res) {
   console.log(res.data);
 }
 ```
@@ -733,7 +733,7 @@ const vm = new Vue({
   },
   created: function() {
     const self = this;
-    axios.get('/tabList').then(function(res) {
+    axios.get('http://localhost:3000/tabList').then(function(res) {
       self.tabList = res.data;
     });
   }
